@@ -165,6 +165,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 			var total = 0;
 			for (var i = 0; i < defending.length; i++) {
 				var defendingType = typeof defending[i] === 'string' ? Dex.types.get(defending[i]) : defending[i];
+				if (!defendingType || !defendingType.damageTaken) continue;
 				switch (defendingType.damageTaken[attackingName]) {
 					case 1: // super effective
 						++total;
@@ -179,6 +180,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 			return total;
 		}
 		var defendingType = typeof defending === 'string' ? Dex.types.get(defending) : defending;
+		if (!defendingType || !defendingType.damageTaken) return 0;
 		switch (defendingType.damageTaken[attackingName]) {
 			case 1: // super effective
 				return 1;
@@ -196,6 +198,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		if (Array.isArray(defending)) {
 			for (var i = 0; i < defending.length; i++) {
 				var defendingType = typeof defending[i] === 'string' ? Dex.types.get(defending[i]) : defending[i];
+				if (!defendingType || !defendingType.damageTaken) continue;
 				for (var j = 0; j < this.effectTypes.length; j++) {
 					if (defendingType.damageTaken[this.effectTypes[j]] === 3) {
 						imms.push(this.effectTypes[j]);
@@ -204,9 +207,11 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 			}
 		} else {
 			var defendingType = typeof defending === 'string' ? Dex.types.get(defending) : defending;
-			for (var j = 0; j < this.effectTypes.length; j++) {
-				if (defendingType.damageTaken[this.effectTypes[j]] === 3) {
-					imms.push(this.effectTypes[j]);
+			if (defendingType && defendingType.damageTaken) {
+				for (var j = 0; j < this.effectTypes.length; j++) {
+					if (defendingType.damageTaken[this.effectTypes[j]] === 3) {
+						imms.push(this.effectTypes[j]);
+					}
 				}
 			}
 		}
