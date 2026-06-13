@@ -60,6 +60,7 @@ var PokedexAbilityPanel = PokedexResultPanel.extend({
 		var ability = Dex.abilities.get(id);
 		this.id = id;
 		this.shortTitle = ability.name;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 		buf += '<a href="/" class="pfx-backbutton" data-target="back"><i class="fa fa-chevron-left"></i> Pok&eacute;dex</a>';
@@ -109,7 +110,7 @@ var PokedexAbilityPanel = PokedexResultPanel.extend({
 			if (!template.abilities) continue;
 			if (template.isNonstandard && !ability.isNonstandard) continue;
 			if (template.abilities['0'] === ability.name || template.abilities['1'] === ability.name || template.abilities['H'] === ability.name) {
-				buf += BattleSearch.renderPokemonRow(template);
+				buf += this.search.renderPokemonRow(template);
 			}
 		}
 
@@ -136,6 +137,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		this.type = id[0].toUpperCase()+id.substr(1);
 		var type = Dex.types.get(this.type);
 		this.shortTitle = this.type;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 		buf += '<a href="/" class="pfx-backbutton" data-target="back"><i class="fa fa-chevron-left"></i> Pok&eacute;dex</a>';
@@ -322,7 +324,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		for (var moveid in BattleMovedex) {
 			var move = BattleMovedex[moveid];
 			if (move.type === type && move.category === 'Physical') {
-				buf += BattleSearch.renderMoveRow(move);
+				buf += this.search.renderMoveRow(move);
 			}
 		}
 		this.$('.utilichart').html(buf)
@@ -337,7 +339,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		for (var moveid in BattleMovedex) {
 			var move = BattleMovedex[moveid];
 			if (move.type === type) {
-				bufs[bufChart[move.category]] += BattleSearch.renderMoveRow(move);
+				bufs[bufChart[move.category]] += this.search.renderMoveRow(move);
 			}
 		}
 		this.$('.utilichart').html(bufs.join(''))
@@ -350,7 +352,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 			var template = BattlePokedex[templateid];
 			if (!template.types) continue;
 			if (template.types[0] === type && !template.types[1]) {
-				pureBuf += BattleSearch.renderPokemonRow(template);
+				pureBuf += this.search.renderPokemonRow(template);
 			}
 		}
 		this.$('.utilichart').html(pureBuf)
@@ -366,10 +368,10 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 			var template = BattlePokedex[templateid];
 			if (template.types[0] === type) {
 				if (template.types[1]) {
-					primaryBuf += BattleSearch.renderPokemonRow(template);
+					primaryBuf += this.search.renderPokemonRow(template);
 				}
 			} else if (template.types[1] === type) {
-				secondaryBuf += BattleSearch.renderPokemonRow(template);
+				secondaryBuf += this.search.renderPokemonRow(template);
 			}
 		}
 		this.$('.utilichart').append(primaryBuf + secondaryBuf);
@@ -468,6 +470,7 @@ var PokedexTagPanel = PokedexResultPanel.extend({
 		var name = (tag ? tag.name : id);
 		this.id = id;
 		this.shortTitle = name;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 
@@ -567,7 +570,7 @@ var PokedexTagPanel = PokedexResultPanel.extend({
 		if (offscreen) {
 			return move.name;
 		} else {
-			return BattleSearch.renderMoveRowInner(move);
+			return this.search.renderMoveRowInner(move);
 		}
 	},
 	handleScroll: function() {
@@ -709,6 +712,7 @@ var PokedexEggGroupPanel = PokedexResultPanel.extend({
 			names += ' + '+this.table[ids[1]].name;
 			this.shortTitle = "Egg groups";
 		}
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 
@@ -792,7 +796,7 @@ var PokedexEggGroupPanel = PokedexResultPanel.extend({
 		if (offscreen) {
 			return ''+template.species+' '+template.abilities['0']+' '+(template.abilities['1']||'')+' '+(template.abilities['H']||'')+'';
 		} else {
-			return BattleSearch.renderTaggedPokemonRowInner(template, '<span class="picon" style="margin-top:-12px;'+Dex.getPokemonIcon('egg')+'"></span>');
+			return this.search.renderTaggedPokemonRowInner(template, '<span class="picon" style="margin-top:-12px;'+Dex.getPokemonIcon('egg')+'"></span>');
 		}
 	},
 	handleScroll: function() {
@@ -910,6 +914,7 @@ var PokedexTierPanel = PokedexResultPanel.extend({
 		var name = tierTable[id] || id;
 		this.id = id;
 		this.shortTitle = name;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 		buf += '<a href="/" class="pfx-backbutton" data-target="back"><i class="fa fa-chevron-left"></i> Pok&eacute;dex</a>';
@@ -941,7 +946,7 @@ var PokedexTierPanel = PokedexResultPanel.extend({
 		for (var pokemonid in BattlePokedex) {
 			var template = BattlePokedex[pokemonid];
 			if (template.tier === tierName || template.tier === tierName2) {
-				buf += BattleSearch.renderPokemonRow(template);
+				buf += this.search.renderPokemonRow(template);
 			}
 		}
 		this.$('.utilichart').html(buf);

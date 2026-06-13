@@ -57,7 +57,7 @@ var PokedexSearchPanel = Panels.Panel.extend({
 			}
 			this.search.externalFilter = true;
 		} else {
-			this.search = null;
+			this.search = new BattleSearch([], this.$el);
 		}
 		if (oldSelectionStart || oldSelectionEnd) {
 			$searchbox[0].setSelectionRange(oldSelectionStart, oldSelectionEnd);

@@ -11,6 +11,7 @@ var PokedexMovePanel = PokedexResultPanel.extend({
 		var move = Dex.moves.get(id);
 		this.id = id;
 		this.shortTitle = move.name;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 
@@ -588,7 +589,7 @@ var PokedexMovePanel = PokedexResultPanel.extend({
 				desc = '...';
 				break;
 			}
-			return BattleSearch.renderTaggedPokemonRowInner(template, desc);
+			return this.search.renderTaggedPokemonRowInner(template, desc);
 		}
 	},
 	handleScroll: function() {

@@ -4,6 +4,7 @@ var PokedexPokemonPanel = PokedexResultPanel.extend({
 		var pokemon = Dex.species.get(id);
 		this.id = id;
 		this.shortTitle = pokemon.baseSpecies;
+		this.search = new BattleSearch([], this.$el);
 
 		var buf = '<div class="pfx-body dexentry">';
 
@@ -289,7 +290,7 @@ var PokedexPokemonPanel = PokedexResultPanel.extend({
 			var move = BattleMovedex[moves[i].substr(5)];
 			if (move) {
 				var desc = moves[i].substr(1,3) === '001' || moves[i].substr(1,3) === '000' ? '&ndash;' : '<small>L</small>'+(parseInt(moves[i].substr(1,3),10)||'?');
-				buf += BattleSearch.renderTaggedMoveRow(move, desc);
+				buf += this.search.renderTaggedMoveRow(move, desc);
 			}
 		}
 		buf += '</ul>';
@@ -525,7 +526,7 @@ var PokedexPokemonPanel = PokedexResultPanel.extend({
 					desc = '...';
 					break;
 				}
-				buf += BattleSearch.renderTaggedMoveRow(move, desc);
+				buf += this.search.renderTaggedMoveRow(move, desc);
 			}
 		}
 		this.$('.utilichart').html(buf);
