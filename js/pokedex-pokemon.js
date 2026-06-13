@@ -101,10 +101,10 @@ var PokedexPokemonPanel = PokedexResultPanel.extend({
 			if (color > 360) color = 360;
 			buf += '<tr><th>'+StatTitles[stat]+':</th><td class="stat">'+baseStat+'</td>';
 			buf += '<td class="statbar"><span style="width:'+Math.floor(width)+'px;background:hsl('+color+',85%,45%);border-color:hsl('+color+',75%,35%)"></span></td>';
-			buf += '<td class="ministat"><small>'+(stat==='hp'?'':this.getStat(baseStat, false, 100, 0, 0, 0.9))+'</small></td><td class="ministat"><small>'+this.getStat(baseStat, stat==='hp', 100, 31, 0, 1.0)+'</small></td>';
-			buf += '<td class="ministat"><small>'+this.getStat(baseStat, stat==='hp', 100, 31, 255, 1.0)+'</small></td><td class="ministat"><small>'+(stat==='hp'?'':this.getStat(baseStat, false, 100, 31, 255, 1.1))+'</small></td></tr>';
+			buf += '<td class="ministat"><small>'+(stat==='hp'?'':this.getStat(baseStat, false, dexSettings.defaultLevel, 0, 0, 0.9))+'</small></td><td class="ministat"><small>'+this.getStat(baseStat, stat==='hp', 50, 31, 0, 1.0)+'</small></td>';
+			buf += '<td class="ministat"><small>'+this.getStat(baseStat, stat==='hp', dexSettings.defaultLevel, 31, 255, 1.0)+'</small></td><td class="ministat"><small>'+(stat==='hp'?'':this.getStat(baseStat, false, 50, 31, 255, 1.1))+'</small></td></tr>';
 		}
-		buf += '<tr><th class="bst">Total:</th><td class="bst">'+bst+'</td><td></td><td class="ministat" colspan="4">at level <input type="text" class="textbox" name="level" placeholder="100" size="5" /></td>';
+		buf += '<tr><th class="bst">Total:</th><td class="bst">'+bst+'</td><td></td><td class="ministat" colspan="4">at level <input type="text" class="textbox" name="level" placeholder="'+dexSettings.defaultLevel+'" size="5" /></td>';
 
 		buf += '</table></dd>';
 
@@ -309,7 +309,7 @@ var PokedexPokemonPanel = PokedexResultPanel.extend({
 	},
 	updateLevel: function(e) {
 		var val = this.$('input[name=level]').val();
-		var level = val === '' ? 100 : parseInt(val, 10);
+		var level = val === '' ? dexSettings.defaultLevel : parseInt(val, 10);
 		var lowIV = 31, highIV = 31;
 		var lowEV = 0, highEV = 255;
 		if (val.slice(-1) === ':') {

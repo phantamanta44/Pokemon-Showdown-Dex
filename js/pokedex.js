@@ -1,5 +1,68 @@
 BattleSearch.urlRoot = '/';
 
+var vgcMode = true;
+var dexSettings = {
+	defaultLevel: vgcMode ? 50 : 100,
+	hideCAP: vgcMode
+};
+
+var capItems = {}; // BattleItems entries get overwritten by the search engine, so we need to cache these now
+for (var itemid in BattleItems) {
+	if (BattleItems[itemid].isNonstandard === 'CAP') {
+		capItems[itemid] = true;
+	}
+}
+BattleSearch.prototype.isCAP = function (entry) {
+	switch (entry[0]) {
+		case 'pokemon':
+			return this.engine.dex.species.get(entry[1]).isNonstandard === 'CAP';
+		case 'move':
+			return this.engine.dex.moves.get(entry[1]).isNonstandard === 'CAP';
+		case 'item':
+			return capItems[entry[1]];
+		case 'ability':
+			return this.engine.dex.abilities.get(entry[1]).isNonstandard;
+		default:
+			return false;
+	}
+};
+var superUpdateScroll = BattleSearch.prototype.updateScroll;
+BattleSearch.prototype.updateScroll = function (q) {
+	if (dexSettings.hideCAP) {
+		var changed = false;
+		var i = 0;
+		while (i < this.resultSet.length) {
+			if (this.isCAP(this.resultSet[i])) {
+				this.resultSet.splice(i, 1);
+				changed = true;
+			} else {
+				i++;
+			}
+		}
+		if (changed && this.resultSet.length > 0) { // remove redundant headers
+			var prevIsHeader = this.resultSet[0][0] === 'header';
+			i = 1;
+			while (i < this.resultSet.length) {
+				if (this.resultSet[i][0] === 'header') {
+					if (prevIsHeader) {
+						this.resultSet.splice(i - 1, 1);
+						continue;
+					} else {
+						prevIsHeader = true;
+					}
+				} else {
+					prevIsHeader = false;
+				}
+				i++;
+			}
+			if (prevIsHeader) {
+				this.resultSet.pop();
+			}
+		}
+	}
+	superUpdateScroll.call(this, q);
+};
+
 Dex.escapeHTML = function (str, jsEscapeToo) {
 	str = String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	if (jsEscapeToo) str = str.replace(/\\/g, '\\\\').replace(/'/g, '\\\'');
@@ -119,6 +182,7 @@ var PokedexAbilityPanel = PokedexResultPanel.extend({
 			var template = BattlePokedex[pokemonid];
 			if (!template.abilities) continue;
 			if (!(template.isNonstandard && !ability.isNonstandard)) continue;
+			if (dexSettings.hideCAP && template.isNonstandard === 'CAP') continue;
 			if (template.abilities['0'] === ability.name || template.abilities['1'] === ability.name || template.abilities['H'] === ability.name) {
 				if (!hasNonstandard) {
 					buf += '<li class="resultheader"><h3>Unavailable Pok&eacute;mon with this ability</h3></li>';
@@ -356,6 +420,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		for (var templateid in BattlePokedex) {
 			var template = BattlePokedex[templateid];
 			if (!template.types) continue;
+			if (dexSettings.hideCAP && template.isNonstandard === 'CAP') continue;
 			if (template.types[0] === type && !template.types[1]) {
 				pureBuf += this.search.renderPokemonRow(template);
 			}
@@ -371,6 +436,7 @@ var PokedexTypePanel = PokedexResultPanel.extend({
 		var secondaryBuf = '<li class="resultheader"><h3>Secondary '+type+' Pok&eacute;mon</h3></li>';
 		for (var templateid in BattlePokedex) {
 			var template = BattlePokedex[templateid];
+			if (dexSettings.hideCAP && template.isNonstandard === 'CAP') continue;
 			if (template.types[0] === type) {
 				if (template.types[1]) {
 					primaryBuf += this.search.renderPokemonRow(template);
@@ -501,34 +567,40 @@ var PokedexTagPanel = PokedexResultPanel.extend({
 		var results = [];
 		if (tag) {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if (BattleMovedex[moveid].flags && tag in BattleMovedex[moveid].flags) results.push(moveid);
 			}
 		} else if (this.id === 'bypassprotect') {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if (BattleMovedex[moveid].target !== 'self' && BattleMovedex[moveid].flags && !('protect' in BattleMovedex[moveid].flags)) {
 					results.push(moveid);
 				}
 			}
 		} else if (this.id === 'nonreflectable') {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if (BattleMovedex[moveid].target !== 'self' && BattleMovedex[moveid].category === 'Status' && BattleMovedex[moveid].flags && !('reflectable' in BattleMovedex[moveid].flags)) {
 					results.push(moveid);
 				}
 			}
 		} else if (this.id === 'zmove') {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if (BattleMovedex[moveid].isZ) {
 					results.push(moveid);
 				}
 			}
 		} else if (this.id === 'nonmirror') {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if (BattleMovedex[moveid].target !== 'self' && BattleMovedex[moveid].flags && !('mirror' in BattleMovedex[moveid].flags)) {
 					results.push(moveid);
 				}
 			}
 		} else if (this.id === 'nonsnatchable') {
 			for (var moveid in BattleMovedex) {
+				if (dexSettings.hideCAP && BattleMovedex[moveid].isNonstandard === 'CAP') continue;
 				if ((BattleMovedex[moveid].target === 'allyTeam' || BattleMovedex[moveid].target === 'self' || BattleMovedex[moveid].target === 'adjacentAllyOrSelf') && BattleMovedex[moveid].flags && !('snatch' in BattleMovedex[moveid].flags)) {
 					results.push(moveid);
 				}
