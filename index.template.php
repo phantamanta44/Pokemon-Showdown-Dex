@@ -12,6 +12,7 @@
 	<meta name="viewport" content="width=device-width,initial-scale=1">
 	<link rel="stylesheet" href="//play.pokemonshowdown.com/style/utilichart.css?" />
 	<link rel="stylesheet" href="/theme/pokedex.css?" />
+	<link rel="stylesheet" href="/theme/pokepaste.css?" />
 
 	<!-- Workarounds for IE bugs to display trees correctly. -->
 	<!--[if lte IE 6]><style> li.tree { height: 1px; } </style><![endif]-->
@@ -85,6 +86,7 @@
 	<script src="/js/pokedex-pokemon.js?"></script>
 	<script src="/js/pokedex-moves.js?"></script>
 	<script src="/js/pokedex-search.js?"></script>
+	<script src="/js/pokepaste.js?"></script>
 	<script src="/js/router.js?"></script>
 
 </body></html>

@@ -13,6 +13,9 @@ var Pokedex = Panels.App.extend({
 		'tiers/:tier': PokedexTierPanel,
 		'articles/:article': PokedexArticlePanel,
 
+		'p/:id': PokePastePanel,
+		'p/:id1/:id2': PokePastePanel,
+
 		'': PokedexSearchPanel,
 		'pokemon/': PokedexSearchPanel,
 		'moves/': PokedexSearchPanel,
